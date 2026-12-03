@@ -38,7 +38,7 @@ export async function sendMeetingBrief(
   event: CalendarEventStarting,
   eventId: string,
   options: BriefOptions,
-): Promise<"sent" | "skipped"> {
+): Promise<"sent" | "held" | "skipped"> {
   const logger = options.logger ?? console;
   if (event.mailbox_id !== options.mailboxId) return "skipped";
 
@@ -99,7 +99,7 @@ export async function sendMeetingBrief(
       : `\n\nOpen questions:\n${brief.open_questions.map((question) => `- ${question}`).join("\n")}`;
   // A brief goes to the owner only, so links are removed rather than refused.
   const { text } = secureGeneratedReply(`${brief.summary}${questions}`, [], 6_000);
-  await options.messages.send(
+  const result = await options.messages.send(
     {
       mailbox_id: event.mailbox_id,
       to: [options.briefTo],
@@ -108,6 +108,11 @@ export async function sendMeetingBrief(
     },
     { idempotencyKey: `agent-inbox-brief:${eventId}` },
   );
+  if (result.object === "held_message") {
+    // Shipmail saved the brief as a draft for a person to review instead of sending it.
+    logger.warn("Meeting brief held for review", { eventId, draftId: result.draft_id });
+    return "held";
+  }
   logger.info("Meeting brief sent", { eventId, attendees: attendees.length });
   return "sent";
 }

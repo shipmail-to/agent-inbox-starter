@@ -42,10 +42,10 @@ function fakeModel(answer: unknown) {
   return { model, requests };
 }
 
-function fakeSend() {
+function fakeSend(hold = false) {
   const sent: {
     readonly to: unknown;
-    readonly subject: string;
+    readonly subject: string | undefined;
     readonly text: string | undefined;
     readonly key: string | undefined;
   }[] = [];
@@ -57,7 +57,18 @@ function fakeSend() {
         text: params.text,
         key: options?.idempotencyKey,
       });
-      return { id: "msg_sent" };
+      if (hold) {
+        return {
+          object: "held_message",
+          status: "held_for_review",
+          draft_id: "drf_held",
+          mailbox_id: MAILBOX_ID,
+          external_recipients: ["owner@example.com"],
+          client_reference: null,
+          batch_id: null,
+        };
+      }
+      return { object: "message", id: "msg_sent" };
     },
   };
   return { messages, sent };
@@ -305,6 +316,77 @@ describe("meeting brief", () => {
         key: "agent-inbox-brief:evt_b1",
       },
     ]);
+  });
+
+  test("reports a brief that Shipmail held for review", async () => {
+    const { model } = fakeModel({
+      summary: "Ana asked about pricing.",
+      open_questions: ["Which plan?"],
+    });
+    const { messages, sent } = fakeSend(true);
+    const outcome = await sendMeetingBrief(
+      {
+        mailbox_id: MAILBOX_ID,
+        mailbox_address: MAILBOX_ADDRESS,
+        event_id: "evt_cal",
+        title: "Pricing call",
+        starts_at: "2026-10-27T09:00:00.000Z",
+        minutes_before: 15,
+      },
+      "evt_b1",
+      {
+        mailboxId: MAILBOX_ID,
+        briefTo: "owner@example.com",
+        calendar: {
+          async availability() {
+            throw new Error("unused");
+          },
+          events: {
+            async get() {
+              return {
+                title: "Pricing call",
+                start: "2026-10-27T09:00:00.000Z",
+                description: null,
+                attendees: [
+                  { email: MAILBOX_ADDRESS, name: null, status: "accepted" },
+                  { email: "ana@example.com", name: "Ana", status: "accepted" },
+                ],
+              };
+            },
+          },
+        },
+        inbox: {
+          async listInboxMessages() {
+            return messagesPage([
+              message({
+                id: "m1",
+                from: "ana@example.com",
+                subject: "Pricing",
+                text: "What does Pro cost?",
+              }),
+              message({
+                id: "m2",
+                from: "ana@example.com",
+                subject: "Subject payload",
+                text: "Secret payload",
+                security: flagged,
+              }),
+              message({
+                id: "m3",
+                from: "ana@example.com.evil.test",
+                subject: "Lookalike",
+                text: "Not from Ana",
+              }),
+            ]);
+          },
+        },
+        messages,
+        model,
+        logger: silentLogger,
+      },
+    );
+    expect(outcome).toBe("held");
+    expect(sent).toHaveLength(1);
   });
 });
 

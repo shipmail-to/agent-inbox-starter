@@ -1,6 +1,7 @@
 import type {
   BookingLink,
   CalendarEvent,
+  HeldMessage,
   InboxReplyDraftSend,
   InboxThreads,
   InboxThreadSummary,
@@ -58,7 +59,7 @@ export type ThreadListApi = {
 type Messages = ShipmailClient["messages"];
 
 export type SendApi = {
-  readonly send: Call<Messages["send"], { readonly id: string }>;
+  readonly send: Call<Messages["send"], { readonly object: "message"; readonly id: string } | HeldMessage>;
 };
 
 type Calendar = ShipmailClient["calendar"];

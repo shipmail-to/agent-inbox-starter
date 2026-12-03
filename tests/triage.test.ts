@@ -31,7 +31,7 @@ type Calls = {
     readonly version: number;
   }[];
   readonly sent: string[];
-  readonly done: number[];
+  readonly done: (number | undefined)[];
   readonly requests: StructuredRequest<unknown>[];
 };
 
