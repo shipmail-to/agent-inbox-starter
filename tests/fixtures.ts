@@ -79,6 +79,10 @@ export function message(options: MessageOptions): InboxFullMessage {
     reply_text: options.text,
     authentication_results: options.auth ?? null,
     security: options.security ?? CLEAN_SCAN,
+    category: null,
+    out_of_office_until: null,
+    mentioned_contacts: null,
+    verification_code: null,
   };
 }
 
@@ -92,6 +96,8 @@ export function thread(
     address: options.address ?? MAILBOX_ADDRESS,
     thread_id: "thread_123",
     conversation_id: CONVERSATION_ID,
+    customer_id: null,
+    reply_target: null,
     version: options.version === undefined ? 7 : options.version,
     data: messages,
   };

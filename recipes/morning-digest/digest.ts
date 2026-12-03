@@ -132,7 +132,7 @@ export async function sendMorningDigest(options: DigestOptions): Promise<number>
         });
 
   const date = (options.now?.() ?? new Date()).toISOString().slice(0, 10);
-  await options.messages.send(
+  const result = await options.messages.send(
     {
       mailbox_id: options.mailboxId,
       to: [options.digestTo],
@@ -142,5 +142,8 @@ export async function sendMorningDigest(options: DigestOptions): Promise<number>
     },
     { idempotencyKey: `agent-inbox-digest:${options.mailboxId}:${date}` },
   );
+  if (result.object === "held_message") {
+    console.warn(`Shipmail held the digest for review as draft ${result.draft_id}.`);
+  }
   return total;
 }
