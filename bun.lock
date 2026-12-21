@@ -6,7 +6,7 @@
       "name": "shipmail-agent-inbox-starter",
       "dependencies": {
         "@anthropic-ai/sdk": "^1.3.0",
-        "shipmail": "0.6.16",
+        "shipmail": "0.6.18",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -74,7 +74,7 @@
 
     "json-schema-to-ts": ["json-schema-to-ts@3.1.1", "", { "dependencies": { "@babel/runtime": "^7.18.3", "ts-algebra": "^2.0.0" } }, "sha512-+DWg8jCJG2TEnpy7kOm/7/AxaYoaRbjVB4LFZLySZlWn8exGs3A4OLJR966cVvU26N7X9TWxl+Jsw7dzAqKT6g=="],
 
-    "shipmail": ["shipmail@0.6.16", "", {}, "sha512-umEQpgbD3Tds5PtAfrzeP59luURUz29Hy/cPDvj120IOqnEio2yWzk8BbQmhyCdFhQwcqbn87p72v9hLKNFRuQ=="],
+    "shipmail": ["shipmail@0.6.18", "", {}, "sha512-vGZ4Lv73HfIkzUZbmFkTrR5b/YgGAOt0fBqRAlq9cy/hpSUFwLcgy4YDiQf53kRLT894bJOgJnLZx61y7c+Teg=="],
 
     "standardwebhooks": ["standardwebhooks@1.0.0", "", { "dependencies": { "@stablelib/base64": "^1.0.0", "fast-sha256": "^1.3.0" } }, "sha512-BbHGOQK9olHPMvQNHWul6MYlrRTAOKn03rOe4A8O3CLWhNf4YHBqq2HJKKC+sfqpxiBY52pNeesD6jIiLDz8jg=="],
 
